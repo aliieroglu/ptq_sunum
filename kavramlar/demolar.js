@@ -28,26 +28,25 @@
     const govde = document.createElement("div");
     segButonlar(kap, KELIMELER.map(x => x.k), i => ciz(i));
     kap.appendChild(govde);
-    function sira(parcalar, sinif, ch, isaret) {
+    function sira(parcalar, sinif, isaret) {
       let p = 0;
       return `<div class="sira">${parcalar.map((x, i) => {
         p += x.length;
         const son = i === parcalar.length - 1;
         const s = isaret && !son ? (isaret.has(p) ? "sinir-ok" : "sinir-x") : "";
-        return `<span class="${sinif}" style="width:${x.length * ch}px;margin-right:2px" title="${esc(x)}">${esc(x)}${s ? `<b class="${s}" style="position:absolute;right:-5px;bottom:-14px;font-size:10px">${s === "sinir-ok" ? "✓" : "✗"}</b>` : ""}</span>`;
+        return `<span class="${sinif}" style="width:calc(${x.length}ch + 10px);margin-right:2px" title="${esc(x)}">${esc(x)}${s ? `<b class="${s}" style="position:absolute;right:-5px;bottom:-14px;font-size:10px">${s === "sinir-ok" ? "✓" : "✗"}</b>` : ""}</span>`;
       }).join("")}</div>`;
     }
     function ciz(i) {
       const w = KELIMELER[i];
-      const ch = Math.max(12, Math.min(17, Math.floor((kap.clientWidth - 40) / w.k.length)));
       const ms = sinirlar(w.m.map(x => x[0]));
       const ts = sinirlar(w.t);
       const ortak = [...ts].filter(x => ms.has(x)).length;
       govde.innerHTML = `
         <div class="sira-etiket">Morfemler (Zemberek): <span style="color:#7fb7f5">kök</span> + <span style="color:#f3a072">ekler</span></div>
-        <div class="sira">${w.m.map((x, j) => `<span class="${j === 0 ? "morfem-k" : "morfem-e"}" style="width:${x[0].length * ch}px;margin-right:2px" title="${esc(x[1])}">${esc(x[0])}</span>`).join("")}</div>
+        <div class="sira">${w.m.map((x, j) => `<span class="${j === 0 ? "morfem-k" : "morfem-e"}" style="width:calc(${x[0].length}ch + 10px);margin-right:2px" title="${esc(x[1])}">${esc(x[0])}</span>`).join("")}</div>
         <div class="sira-etiket" style="margin-top:12px">Token'lar (temsili): ✓ sınır bir morfem sınırına denk geliyor, ✗ gelmiyor</div>
-        ${sira(w.t, "token-p", ch, ms)}
+        ${sira(w.t, "token-p", ms)}
         <div class="sinir-ozet" style="margin-top:18px">Token sınırlarının <b>${ortak} / ${ts.size}</b> tanesi morfem sınırına denk geliyor. Morfem sayısı ${w.m.length}, token sayısı ${w.t.length}.</div>
         <div class="gloss">${w.m.map(x => `<b>${esc(x[0])}</b> ${esc(x[1])}`).join(" · ")}</div>
         <div class="gloss">Projede her token'ın kaybı, kapsadığı morfemlere harf payına göre bölünür. Böylece modelin kökte mi ekte mi zorlandığı ayrı ayrı ölçülür.</div>`;
