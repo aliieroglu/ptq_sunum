@@ -167,6 +167,7 @@
       if (j >= 0) tur.i = j; else tur = null;
     }
     panelCiz(id);
+    if (!btnAc.hidden) btnAc.textContent = "‹ Açıklama: " + byId.get(id).ad;
     if (location.hash !== "#/" + id) history.replaceState(null, "", "#/" + id);
     document.getElementById("ipucu").hidden = true;
   }
@@ -338,6 +339,55 @@
   });
 
   document.getElementById("alt-bilgi").textContent = `${V.kavramlar.length} kavram · son güncelleme ${V.guncelleme}`;
+
+  // ── panel genişliği: sürükle, genişlet, gizle ──
+  const ana = document.querySelector(".ana");
+  const panelEl = document.getElementById("panel");
+  const ayirici = document.getElementById("ayirici");
+  const btnGenis = document.getElementById("btn-genis");
+  const btnAc = document.getElementById("btn-panel-ac");
+  const VARSAYILAN = 460, EN_AZ = 300;
+  const enCok = () => Math.max(EN_AZ, window.innerWidth - 260);
+  const genisEsik = () => Math.round(window.innerWidth * 0.62);
+  let panelGen = +localStorage.getItem("kavram.panelGen") || VARSAYILAN;
+  function genislikAyarla(px, kaydet = true) {
+    panelGen = Math.round(Math.max(EN_AZ, Math.min(enCok(), px)));
+    panelEl.style.width = panelGen + "px";
+    ayirici.setAttribute("aria-valuenow", panelGen);
+    const genis = panelGen >= genisEsik() - 10;
+    btnGenis.textContent = genis ? "Daralt ⇥" : "⇤ Genişlet";
+    btnGenis.title = genis ? "Paneli varsayılan genişliğe döndür" : "Paneli genişlet";
+    if (kaydet) localStorage.setItem("kavram.panelGen", panelGen);
+    panelIc.querySelectorAll("[data-demo='bulgular'], [data-demo='morfem']").forEach(el => {
+      const f = window.DEMOLAR[el.dataset.demo]; el.innerHTML = ""; f(el);
+    });
+  }
+  function panelKapali(k) {
+    ana.classList.toggle("kapali", k);
+    btnAc.hidden = !k;
+    localStorage.setItem("kavram.panelKapali", k ? "1" : "");
+    btnAc.textContent = "‹ Açıklama" + (secili ? ": " + byId.get(secili).ad : "");
+    setTimeout(() => { if (secili) ortala(secili); }, 30);
+  }
+  let sur = null;
+  ayirici.addEventListener("pointerdown", e => {
+    sur = { x: e.clientX, w: panelGen }; ayirici.setPointerCapture(e.pointerId); ana.classList.add("suruklen");
+  });
+  ayirici.addEventListener("pointermove", e => { if (sur) genislikAyarla(sur.w + (sur.x - e.clientX), false); });
+  const birak = () => { if (!sur) return; sur = null; ana.classList.remove("suruklen"); genislikAyarla(panelGen); if (secili) ortala(secili); };
+  ayirici.addEventListener("pointerup", birak);
+  ayirici.addEventListener("pointercancel", birak);
+  ayirici.addEventListener("dblclick", () => genislikAyarla(VARSAYILAN));
+  ayirici.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") { e.preventDefault(); genislikAyarla(panelGen + 40); }
+    if (e.key === "ArrowRight") { e.preventDefault(); genislikAyarla(panelGen - 40); }
+  });
+  btnGenis.onclick = () => { genislikAyarla(panelGen >= genisEsik() - 10 ? VARSAYILAN : genisEsik()); if (secili) ortala(secili); };
+  document.getElementById("btn-daralt").onclick = () => panelKapali(true);
+  btnAc.onclick = () => panelKapali(false);
+  window.addEventListener("resize", () => genislikAyarla(panelGen, false));
+  genislikAyarla(panelGen, false);
+  if (localStorage.getItem("kavram.panelKapali")) panelKapali(true);
 
   // ── başlangıç ──
   guncelle(kok);
