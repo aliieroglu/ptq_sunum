@@ -1,0 +1,17 @@
+name: Kavram sözlüğü kontrolü
+on:
+  push:
+    paths: ["kavramlar/**", "*.html", "*.md", ".github/workflows/kavramlar.yml"]
+  pull_request:
+    paths: ["kavramlar/**", "*.html", "*.md", ".github/workflows/kavramlar.yml"]
+jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      # Sözlüğü doğrular (kırık bağlantı, eksik alan, olmayan önkoşul) ve bu repodaki
+      # sözlükte olmayan terim adaylarını listeler.
+      - run: node kavramlar/araclar/terim_kontrol.mjs .
