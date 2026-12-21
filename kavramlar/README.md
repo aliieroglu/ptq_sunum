@@ -30,3 +30,7 @@ Canlı adres (GitHub Pages açıkken): https://aliieroglu.github.io/ptq_sunum/ka
 3. Yerelde bakmak için repo kökünde `python3 -m http.server` çalıştırıp `http://localhost:8000/kavramlar/` adresini aç (ya da doğrudan `kavramlar/index.html` dosyasını tarayıcıda aç).
 
 Bu repoya her push'ta GitHub Actions aynı doğrulamayı çalıştırır.
+
+## Önbellek
+
+GitHub Pages dosyaları tarayıcıda 10 dakika önbellekte tutar. `stil.css`, `uygulama.js`, `demolar.js` ya da `veri/kavramlar.js` değişince `index.html` içindeki `?v=...` değerlerini yükselt (ör. tarih + harf). Yoksa ziyaretçiler yeni HTML'i eski JS/CSS ile görür ve yeni düğmeler çalışmaz. `terim_kontrol.mjs` bu değerlerin son commit'teki dosyalarla güncel olup olmadığını kontrol etmez; değişiklik yapan kişi elle yükseltir.
