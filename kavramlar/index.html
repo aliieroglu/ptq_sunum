@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kavram Ağacı · PTQ ve Türkçe Morfoloji</title>
 <meta name="description" content="Kuantizasyon ve Türkçe morfoloji projesindeki kavramları hiç bilmeyen birine anlatan interaktif kavram ağacı.">
-<link rel="stylesheet" href="stil.css?v=2026-12-21b">
+<link rel="stylesheet" href="stil.css?v=2026-12-21c">
 </head>
 <body>
 <header class="ust">
@@ -38,6 +38,34 @@
   <div id="ayirici" class="ayirici" role="separator" aria-orientation="vertical" aria-label="Açıklama panelinin genişliği" tabindex="0" title="Sürükle: genişlik ayarla · Çift tıkla: varsayılana dön"></div>
   <aside id="panel" class="panel" aria-live="polite">
     <div class="panel-arac">
+      <button class="dugme kucuk" id="btn-ayar" aria-expanded="false" aria-controls="ayar-kutu" title="Açıklama yazısının tipi ve boyutu">Aa Ayarlar</button>
+      <span class="bosluk"></span>
+      <div id="ayar-kutu" class="ayar-kutu" hidden role="dialog" aria-label="Yazı ayarları">
+        <div class="ayar-satir">
+          <label for="ayar-font">Yazı tipi</label>
+          <select id="ayar-font">
+            <option value="">Varsayılan (sans-serif)</option>
+            <option value='Georgia, "Times New Roman", serif'>Serif (Georgia)</option>
+            <option value='Verdana, Tahoma, sans-serif'>Geniş (Verdana)</option>
+            <option value='"Trebuchet MS", "Segoe UI", sans-serif'>Yumuşak (Trebuchet)</option>
+            <option value='Palatino, "Palatino Linotype", "Book Antiqua", serif'>Kitap (Palatino)</option>
+            <option value='ui-monospace, "SF Mono", Menlo, Consolas, monospace'>Eş aralıklı (mono)</option>
+          </select>
+        </div>
+        <div class="ayar-satir">
+          <label for="ayar-boyut">Yazı boyutu</label>
+          <div class="ayar-boyut">
+            <button class="dugme kucuk" id="ayar-kucult" aria-label="Küçült">A−</button>
+            <input id="ayar-boyut" type="range" min="80" max="160" step="5" value="100">
+            <button class="dugme kucuk" id="ayar-buyut" aria-label="Büyüt">A+</button>
+            <output id="ayar-boyut-deger">%100</output>
+          </div>
+        </div>
+        <div class="ayar-alt">
+          <button class="dugme kucuk" id="ayar-sifirla">Varsayılana dön</button>
+          <span class="soluk" style="font-size:11.5px">Yalnız açıklama paneli</span>
+        </div>
+      </div>
       <button class="dugme kucuk" id="btn-genis" title="Paneli genişlet">⇤ Genişlet</button>
       <button class="dugme kucuk" id="btn-daralt" title="Paneli gizle">Gizle ⇥</button>
     </div>
@@ -61,8 +89,8 @@
 </footer>
 
 <script src="lib/d3.min.js?v=7.9.2"></script>
-<script src="veri/kavramlar.js?v=2026-12-21b"></script>
-<script src="demolar.js?v=2026-12-21b"></script>
-<script src="uygulama.js?v=2026-12-21b"></script>
+<script src="veri/kavramlar.js?v=2026-12-21c"></script>
+<script src="demolar.js?v=2026-12-21c"></script>
+<script src="uygulama.js?v=2026-12-21c"></script>
 </body>
 </html>

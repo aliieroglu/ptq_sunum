@@ -309,7 +309,7 @@
   ara.addEventListener("blur", () => setTimeout(() => { sonuc.hidden = true; }, 100));
   document.addEventListener("keydown", e => {
     if (e.key === "/" && document.activeElement !== ara) { e.preventDefault(); ara.focus(); }
-    if (e.key === "Escape") modal.hidden = true;
+    if (e.key === "Escape") { modal.hidden = true; ayarKutu.hidden = true; }
   });
 
   // ── düğmeler ──
@@ -388,6 +388,36 @@
   window.addEventListener("resize", () => genislikAyarla(panelGen, false));
   genislikAyarla(panelGen, false);
   if (localStorage.getItem("kavram.panelKapali")) panelKapali(true);
+
+  // ── yazı ayarları (yalnız açıklama paneli) ──
+  const btnAyar = document.getElementById("btn-ayar");
+  const ayarKutu = document.getElementById("ayar-kutu");
+  const ayarFont = document.getElementById("ayar-font");
+  const ayarBoyut = document.getElementById("ayar-boyut");
+  const ayarDeger = document.getElementById("ayar-boyut-deger");
+  function yaziUygula(font, boyut, kaydet = true) {
+    boyut = Math.max(80, Math.min(160, +boyut || 100));
+    if (![...ayarFont.options].some(o => o.value === font)) font = "";
+    ayarFont.value = font; ayarBoyut.value = boyut; ayarDeger.textContent = "%" + boyut;
+    if (font) panelIc.style.setProperty("--panel-font", font); else panelIc.style.removeProperty("--panel-font");
+    panelIc.style.setProperty("--panel-olcek", boyut / 100);
+    if (kaydet) localStorage.setItem("kavram.yazi", JSON.stringify({ font, boyut }));
+  }
+  btnAyar.onclick = e => {
+    e.stopPropagation();
+    ayarKutu.hidden = !ayarKutu.hidden;
+    btnAyar.setAttribute("aria-expanded", !ayarKutu.hidden);
+  };
+  document.addEventListener("click", e => {
+    if (!ayarKutu.hidden && !ayarKutu.contains(e.target) && e.target !== btnAyar) { ayarKutu.hidden = true; btnAyar.setAttribute("aria-expanded", false); }
+  });
+  ayarFont.onchange = () => yaziUygula(ayarFont.value, ayarBoyut.value);
+  ayarBoyut.oninput = () => yaziUygula(ayarFont.value, ayarBoyut.value);
+  document.getElementById("ayar-kucult").onclick = () => yaziUygula(ayarFont.value, +ayarBoyut.value - 10);
+  document.getElementById("ayar-buyut").onclick = () => yaziUygula(ayarFont.value, +ayarBoyut.value + 10);
+  document.getElementById("ayar-sifirla").onclick = () => yaziUygula("", 100);
+  try { const y = JSON.parse(localStorage.getItem("kavram.yazi") || "{}"); yaziUygula(y.font || "", y.boyut || 100, false); }
+  catch { yaziUygula("", 100, false); }
 
   // ── başlangıç ──
   guncelle(kok);
